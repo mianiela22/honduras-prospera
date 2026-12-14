@@ -1,5 +1,7 @@
 # Honduras: El Costo de la Vida
 
+**[▶ Play it in your browser](https://mianiela22.github.io/honduras-prospera/)**: no install, works on phones too.
+
 A browser game about the cost of living in rural Honduras. You guide the Rodríguez family (Carlos, María, Sofía, Miguel and Ana) through 4 years, or 16 seasons, choosing each person's work, school and health care as money, health and family needs keep changing.
 
 I made it to turn the numbers behind poverty into choices a player has to make: keep a teenager in school or send them to work, pay for the clinic or try a home remedy, buy books or save for a bicycle.
