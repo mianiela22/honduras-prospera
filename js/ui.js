@@ -2,16 +2,27 @@
 
 function renderFamily() {
     const container = document.getElementById('familyPanel');
-    container.innerHTML = '<h3 style="margin-bottom: 15px; color: #0073cf;">The Rodríguez Family</h3>';
+    container.innerHTML = '<h3 class="family-heading">The Rodríguez Family</h3>';
     
     family.forEach(member => {
         const memberDiv = document.createElement('div');
         memberDiv.className = 'family-member' + (gameState.selectedMember === member.id ? ' selected' : '');
         memberDiv.onclick = () => selectMember(member.id);
+        memberDiv.tabIndex = 0;
+        memberDiv.setAttribute('role', 'button');
+        memberDiv.setAttribute('aria-pressed', gameState.selectedMember === member.id ? 'true' : 'false');
+        memberDiv.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                selectMember(member.id);
+            }
+        };
         
         memberDiv.innerHTML = `
-            <div class="member-avatar">${member.emoji}</div>
-            <div class="member-name">${member.name}</div>
+            <div class="member-top">
+                <div class="member-avatar" aria-hidden="true">${member.emoji}</div>
+                <div class="member-name">${member.name}</div>
+            </div>
             <div class="member-bars">
                 <div class="bar-container">
                     <div class="bar-label">
@@ -43,7 +54,7 @@ function renderFamily() {
             </div>
             ${gameState.selectedMember === member.id ? `
                 <div class="skills-panel">
-                    <div style="font-weight: bold; margin-bottom: 8px; font-size: 0.85em; color: #0073cf;">💫 Skills</div>
+                    <div class="skills-title">Skills</div>
                     ${Object.entries(member.skills).map(([skill, level]) => `
                         <div class="skill-item">
                             <div class="skill-name">
@@ -57,8 +68,8 @@ function renderFamily() {
                     `).join('')}
                 </div>
             ` : ''}
-            <div class="member-status">
-                ${member.action ? 'Assigned: ' + getActionName(member.action) : 'No action assigned'}
+            <div class="member-status ${member.action ? 'is-assigned' : 'is-unassigned'}">
+                ${member.action ? '✓ ' + getActionName(member.action) : 'Needs a plan'}
                 ${member.diplomas > 0 ? `<br>🎓 ${member.diplomas} diploma(s)` : ''}
             </div>
         `;
@@ -119,21 +130,31 @@ function updateStats() {
 }
 
 function updateAssignmentStatus() {
-    const unassigned = family.filter(m => !m.action).length;
+    // Only living family members need a plan, matching advanceSeason()
+    const unassigned = family.filter(m => m.health > 0 && !m.action).length;
     const status = document.getElementById('assignmentStatus');
+    status.classList.toggle('is-ready', unassigned === 0);
     if (unassigned === 0) {
-        status.textContent = '✓ All family members assigned';
-        status.style.color = '#28a745';
+        status.textContent = '✓ Everyone has a plan. Ready for next season.';
     } else {
-        status.textContent = `${unassigned} family member(s) need assignment`;
-        status.style.color = '#f5576c';
+        status.textContent = unassigned === 1
+            ? '1 family member still needs a plan'
+            : `${unassigned} family members still need a plan`;
     }
+    const advanceBtn = document.getElementById('advanceBtn');
+    if (advanceBtn) advanceBtn.disabled = unassigned > 0;
+    const repeatBtn = document.getElementById('repeatBtn');
+    if (repeatBtn) repeatBtn.disabled = Object.keys(gameState.lastSeasonActions || {}).length === 0;
 }
 
 function showTab(tab) {
     gameState.currentTab = tab;
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    event.target.classList.add('active');
+    // Mark the tab by name: this also runs from member clicks, where event.target is not a tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.getAttribute('onclick') === `showTab('${tab}')`;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
     
     const content = document.getElementById('actionContent');
     content.innerHTML = '';
@@ -157,11 +178,11 @@ function renderHealthcare(container) {
     const sickMembers = family.filter(m => m.health < 8);
     
     if (sickMembers.length === 0) {
-        container.innerHTML += '<p style="text-align: center; padding: 40px; color: #28a745; font-size: 1.2em;">✓ Everyone is healthy! No treatment needed.</p>';
+        container.innerHTML += '<p style="text-align: center; padding: 40px; color: #1d7446; font-size: 1.2em;">✓ Everyone is healthy! No treatment needed.</p>';
         return;
     }
     
-    container.innerHTML += '<p style="margin-bottom: 20px; color: #6c757d;">Select a family member and choose treatment:</p>';
+    container.innerHTML += '<p style="margin-bottom: 20px; color: #5b6474;">Select a family member and choose treatment:</p>';
     
     sickMembers.forEach(member => {
         const memberSection = document.createElement('div');
@@ -203,7 +224,7 @@ function renderHealthcare(container) {
                 <div class="action-details">${treatment.description}</div>
                 <div class="action-benefit">+${treatment.healthGain} health</div>
                 <div class="action-cost">-${treatment.cost} L</div>
-                ${!canAfford ? '<div style="color: #dc3545; margin-top: 5px; font-size: 0.8em;">Cannot afford</div>' : ''}
+                ${!canAfford ? '<div style="color: #b3262f; margin-top: 5px; font-size: 0.8em;">Cannot afford</div>' : ''}
             `;
             treatmentGrid.appendChild(card);
         });
@@ -228,7 +249,7 @@ function applyHealthcare(memberId, treatment) {
 
 function renderActions(container) {
     if (gameState.selectedMember === null) {
-        container.innerHTML = '<p style="text-align: center; padding: 40px; color: #6c757d;">← Select a family member to assign actions</p>';
+        container.innerHTML = '<p style="text-align: center; padding: 40px; color: #5b6474;">Pick a family member to plan their season.</p>';
         return;
     }
     
@@ -405,7 +426,7 @@ function buyItem(itemId) {
 }
 
 function renderLiving(container) {
-    container.innerHTML = '<h3 style="margin-bottom: 20px;">Living Conditions</h3><p style="margin-bottom: 20px; color: #6c757d;">Better living conditions improve health and happiness but cost more per season.</p>';
+    container.innerHTML = '<h3 style="margin-bottom: 20px;">Living Conditions</h3><p style="margin-bottom: 20px; color: #5b6474;">Better living conditions improve health and happiness but cost more per season.</p>';
     
     const selector = document.createElement('div');
     selector.className = 'living-selector';
@@ -436,7 +457,7 @@ function setLiving(conditionId) {
 }
 
 function renderCommunity(container) {
-    container.innerHTML = '<h3 style="margin-bottom: 20px;">Community Projects</h3><p style="margin-bottom: 20px; color: #6c757d;">Volunteer work helps build these projects. Completed projects benefit the whole family!</p>';
+    container.innerHTML = '<h3 style="margin-bottom: 20px;">Community Projects</h3><p style="margin-bottom: 20px; color: #5b6474;">Volunteer work helps build these projects. Completed projects benefit the whole family!</p>';
     
     const progress = document.createElement('div');
     progress.className = 'community-progress';
@@ -448,7 +469,7 @@ function renderCommunity(container) {
             <div class="building-name">🏪 Market Stall</div>
             <div class="building-status">${gameState.community.marketStall.built ? '✓ Built' : 'Can purchase for 500 L'}</div>
         </div>
-        ${!gameState.community.marketStall.built ? `<button style="width: 100%; padding: 10px; background: #0073cf; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px;" onclick="buyStall()">Buy Market Stall - 500 L</button>` : '<p style="margin-top: 10px; color: #28a745;">Unlocks high-paying stall owner job!</p>'}
+        ${!gameState.community.marketStall.built ? `<button style="width: 100%; padding: 10px; background: #0b5fa5; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px;" onclick="buyStall()">Buy Market Stall - 500 L</button>` : '<p style="margin-top: 10px; color: #1d7446;">Unlocks high-paying stall owner job!</p>'}
     `;
     progress.appendChild(stallDiv);
     
@@ -480,7 +501,7 @@ function renderCommunity(container) {
             <div class="progress-bar">
                 <div class="progress-fill" style="width: ${(building.progress / building.required) * 100}%"></div>
             </div>
-            ${building.built ? `<p style="margin-top: 10px; color: #28a745;">✓ ${benefits[key]}</p>` : ''}
+            ${building.built ? `<p style="margin-top: 10px; color: #1d7446;">✓ ${benefits[key]}</p>` : ''}
         `;
         progress.appendChild(buildingDiv);
     });

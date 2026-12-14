@@ -274,6 +274,9 @@ function showDialogue(dialogue) {
         characterEmoji = member.emoji;
     }
 
+    // Keep the choices here and pass only an index to onclick, so quotes in the text can't break the button
+    currentDialogueChoices = dialogue.choices.map(choice => ({ effect: choice.effect, character: dialogue.character }));
+
     const modalContent = `
         <div class="dialogue-header">
             <div class="dialogue-avatar">${characterEmoji}</div>
@@ -287,7 +290,7 @@ function showDialogue(dialogue) {
         </div>
         <div class="choice-buttons">
             ${dialogue.choices.map((choice, index) => `
-                <button class="choice-btn" onclick="handleDialogueChoice(${JSON.stringify(choice.effect).replace(/"/g, '&quot;')}, '${choice.effect.message}', ${dialogue.character})">
+                <button class="choice-btn" onclick="chooseDialogueOption(${index})">
                     ${choice.text}
                 </button>
             `).join('')}
@@ -297,6 +300,14 @@ function showDialogue(dialogue) {
     document.getElementById('modalTitle').textContent = '💬 Family Conversation';
     document.getElementById('modalBody').innerHTML = modalContent;
     modal.style.display = 'flex';
+}
+
+let currentDialogueChoices = [];
+
+function chooseDialogueOption(index) {
+    const choice = currentDialogueChoices[index];
+    if (!choice) return;
+    handleDialogueChoice(choice.effect, choice.effect.message, choice.character);
 }
 
 function handleDialogueChoice(effect, message, characterIndex) {
