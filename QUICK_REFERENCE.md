@@ -57,7 +57,7 @@ Main functions:
 
 **When advancing a season:**
 
-1. User clicks "Advance to Next Season"
+1. User clicks "Next season"
 2. `advanceSeason()` in **game.js** is called
 3. For each family member:
    - Calculate income/education from `jobs`/`schools` in **data.js**
