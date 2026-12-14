@@ -65,7 +65,7 @@
                 <div class="stat-value" id="diplomaDisplay">0</div>
             </div>
             <div class="stat-box">
-                <div class="stat-label">ACHIEVEMENTS</div>
+                <div class="stat-label"><span class="label-long">ACHIEVEMENTS</span><span class="label-short">AWARDS</span></div>
                 <div class="stat-value" id="achievementDisplay">0</div>
             </div>
         </div>
@@ -96,13 +96,13 @@
 
         <!-- Bottom Bar -->
         <div class="bottom-bar">
-            <div id="assignmentStatus">Select actions for all family members</div>
-            <div style="display: flex; gap: 10px; justify-content: center;">
-                <button class="advance-btn" id="repeatBtn" onclick="repeatLastSeason()" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
-                    ↻ Repeat Last Season
+            <div id="assignmentStatus" role="status" aria-live="polite">Select actions for all family members</div>
+            <div class="bottom-actions">
+                <button class="advance-btn secondary" id="repeatBtn" onclick="repeatLastSeason()" disabled title="Repeat last season's choices">
+                    ↻ Repeat last season
                 </button>
-                <button class="advance-btn" id="advanceBtn" onclick="advanceSeason()">
-                    Advance to Next Season →
+                <button class="advance-btn" id="advanceBtn" onclick="advanceSeason()" disabled>
+                    Next season →
                 </button>
             </div>
         </div>

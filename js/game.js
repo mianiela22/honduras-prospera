@@ -9,7 +9,7 @@ function selectGoal(goal) {
     document.querySelectorAll('.goal-btn').forEach(btn => {
         btn.classList.remove('selected');
     });
-    event.target.classList.add('selected');
+    event.target.closest('.goal-btn').classList.add('selected');
     document.getElementById('startGameBtn').disabled = false;
 }
 
@@ -71,34 +71,34 @@ function showIntensityModal(memberId, baseAction) {
         const job = jobs.find(j => j.id === baseAction.id);
         
         intensityOptions = `
-            <div style="margin-bottom: 20px; padding: 15px; background: #e3f2fd; border-radius: 10px; text-align: left;">
+            <div class="info-note">
                 <strong>🇭🇳 Honduras Work Culture:</strong> Standard work week is 44 hours. Many Hondurans work overtime (50-60+ hours) for 125-175% pay, but this causes exhaustion, injuries, and health problems - especially in maquilas (factories).
             </div>
-            <div style="display: grid; gap: 15px;">
-                <button class="choice-btn" onclick="selectIntensity('easy')" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🟢 Take it Easy</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">Standard 44-hour week, normal pace</div>
-                    <div style="margin-top: 8px;">
+            <div class="intensity-options">
+                <button class="choice-btn intensity intensity-easy" onclick="selectIntensity('easy')">
+                    <div class="intensity-title">Take it Easy</div>
+                    <div class="intensity-sub">Standard 44-hour week, normal pace</div>
+                    <div class="intensity-facts">
                         <strong>Pay:</strong> ${Math.floor(job.pay * 0.75)} L (75%)<br>
                         <strong>Health cost:</strong> -${Math.max(1, job.healthCost - 1)}<br>
                         <strong>Best for:</strong> Sick or exhausted workers
                     </div>
                 </button>
                 
-                <button class="choice-btn" onclick="selectIntensity('normal')" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🟡 Work Normally</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">Full expectations, full pay</div>
-                    <div style="margin-top: 8px;">
+                <button class="choice-btn intensity intensity-normal" onclick="selectIntensity('normal')">
+                    <div class="intensity-title">Work Normally</div>
+                    <div class="intensity-sub">Full expectations, full pay</div>
+                    <div class="intensity-facts">
                         <strong>Pay:</strong> ${job.pay} L (100%)<br>
                         <strong>Health cost:</strong> -${job.healthCost}<br>
                         <strong>Best for:</strong> Healthy workers
                     </div>
                 </button>
                 
-                <button class="choice-btn" onclick="selectIntensity('hard')" style="background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🔴 Work Hard (Overtime)</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">50-60 hour weeks, fast pace (maquila reality)</div>
-                    <div style="margin-top: 8px;">
+                <button class="choice-btn intensity intensity-hard" onclick="selectIntensity('hard')">
+                    <div class="intensity-title">Work Hard (Overtime)</div>
+                    <div class="intensity-sub">50-60 hour weeks, fast pace (maquila reality)</div>
+                    <div class="intensity-facts">
                         <strong>Pay:</strong> ${Math.floor(job.pay * 1.3)} L (+30% overtime pay)<br>
                         <strong>Health cost:</strong> -${job.healthCost + 2}<br>
                         <strong>⚠️ Warning:</strong> High risk of injury and burnout
@@ -111,34 +111,34 @@ function showIntensityModal(memberId, baseAction) {
         const school = schools.find(s => s.id === baseAction.id);
         
         intensityOptions = `
-            <div style="margin-bottom: 20px; padding: 15px; background: #fff3e0; border-radius: 10px; text-align: left;">
+            <div class="info-note study">
                 <strong>📚 Study Intensity:</strong> In Honduras, students who study harder advance faster, but intense studying without rest causes stress and exhaustion.
             </div>
-            <div style="display: grid; gap: 15px;">
-                <button class="choice-btn" onclick="selectIntensity('easy')" style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🟢 Study Lightly</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">Relaxed pace, less pressure</div>
-                    <div style="margin-top: 8px;">
+            <div class="intensity-options">
+                <button class="choice-btn intensity intensity-easy" onclick="selectIntensity('easy')">
+                    <div class="intensity-title">Study Lightly</div>
+                    <div class="intensity-sub">Relaxed pace, less pressure</div>
+                    <div class="intensity-facts">
                         <strong>Education:</strong> +${Math.max(1, school.education - 1)}<br>
                         <strong>Health cost:</strong> -${Math.max(0, school.healthCost - 1)}<br>
                         <strong>Best for:</strong> Tired or sick students
                     </div>
                 </button>
                 
-                <button class="choice-btn" onclick="selectIntensity('normal')" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🟡 Study Normally</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">Balanced study habits</div>
-                    <div style="margin-top: 8px;">
+                <button class="choice-btn intensity intensity-normal" onclick="selectIntensity('normal')">
+                    <div class="intensity-title">Study Normally</div>
+                    <div class="intensity-sub">Balanced study habits</div>
+                    <div class="intensity-facts">
                         <strong>Education:</strong> +${school.education}<br>
                         <strong>Health cost:</strong> -${school.healthCost}<br>
                         <strong>Best for:</strong> Healthy students
                     </div>
                 </button>
                 
-                <button class="choice-btn" onclick="selectIntensity('hard')" style="background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);">
-                    <div style="font-size: 1.2em; margin-bottom: 5px;">🔵 Study Hard</div>
-                    <div style="font-size: 0.9em; opacity: 0.9;">Extra hours, late nights, intense focus</div>
-                    <div style="margin-top: 8px;">
+                <button class="choice-btn intensity intensity-hard" onclick="selectIntensity('hard')">
+                    <div class="intensity-title">Study Hard</div>
+                    <div class="intensity-sub">Extra hours, late nights, intense focus</div>
+                    <div class="intensity-facts">
                         <strong>Education:</strong> +${school.education + 1}<br>
                         <strong>Health cost:</strong> -${school.healthCost + 1}<br>
                         <strong>Best for:</strong> Dedicated students racing to graduate
@@ -541,9 +541,9 @@ function endGame(message) {
     container.innerHTML = `
         <div class="end-screen">
             <h2>Game Over</h2>
-            <div style="font-size: 1.8em; margin: 20px 0; color: #0073cf;">${endingType}</div>
+            <div style="font-size: 1.8em; margin: 20px 0; color: #0b5fa5;">${endingType}</div>
             <p style="font-size: 1.2em; max-width: 600px; margin: 0 auto 20px; line-height: 1.6;">${message}</p>
-            <p style="font-size: 1.1em; max-width: 600px; margin: 0 auto 30px; line-height: 1.6; color: #667eea;">${endingMessage}</p>
+            <p style="font-size: 1.1em; max-width: 600px; margin: 0 auto 30px; line-height: 1.6; color: #3c4556;">${endingMessage}</p>
             
             <div class="final-stats">
                 <div class="final-stat">
@@ -574,7 +574,7 @@ function endGame(message) {
 
             ${achievementsEarned.length > 0 ? `
                 <div style="margin: 30px auto; max-width: 700px; background: #f8f9fa; padding: 20px; border-radius: 15px;">
-                    <h3 style="color: #0073cf; margin-bottom: 15px;">🏆 Achievements Unlocked (${achievementsEarned.length})</h3>
+                    <h3 style="color: #0b5fa5; margin-bottom: 15px;">🏆 Achievements Unlocked (${achievementsEarned.length})</h3>
                     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
                         ${achievementsEarned.map(a => `
                             <div style="background: white; padding: 10px; border-radius: 10px; text-align: center;">
@@ -587,7 +587,7 @@ function endGame(message) {
             ` : ''}
 
             <div style="margin: 30px auto; max-width: 600px; background: #f8f9fa; padding: 20px; border-radius: 15px; text-align: left;">
-                <h3 style="color: #0073cf; margin-bottom: 15px;">📊 Reality Check</h3>
+                <h3 style="color: #0b5fa5; margin-bottom: 15px;">📊 Reality Check</h3>
                 <p style="margin-bottom: 10px; color: #495057; line-height: 1.6;">
                     <strong>In Honduras:</strong><br>
                     • 65% of the population lives in poverty<br>
